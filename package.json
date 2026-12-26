@@ -1,0 +1,18 @@
+{
+  "name": "india-open-world-ayodhya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ayodhya-themed mobile browser game prototype packaged with Capacitor",
+  "scripts": {
+    "build": "echo Static game files are ready",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
