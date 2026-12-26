@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>India Open World — Ayodhya Demo</title>
+<style>
+  html,body{margin:0;overflow:hidden;background:#87b9e8;font-family:Arial,sans-serif;touch-action:none}
+  #hud{position:fixed;top:10px;left:10px;color:white;background:#111a;padding:10px 12px;border-radius:10px;font-size:14px;z-index:2}
+  #help{position:fixed;top:10px;right:10px;color:white;background:#111a;padding:9px;border-radius:10px;font-size:12px;max-width:45%;z-index:2}
+  #controls{position:fixed;inset:auto 0 14px 0;display:flex;justify-content:space-between;align-items:end;padding:0 14px;z-index:3;pointer-events:none}
+  .cluster{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px;pointer-events:auto}
+  button{border:1px solid #ffffff88;background:#17202dcc;color:white;border-radius:14px;font-size:17px;font-weight:bold;min-width:58px;min-height:54px;touch-action:none}
+  button:active{background:#476b91}
+  #actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+  #actions button{font-size:12px;padding:0 8px}
+  #up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+  #notice{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#111c;color:white;padding:8px 12px;border-radius:10px;font-size:13px;z-index:2;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="hud">INDIA OPEN WORLD: AYODHYA<br><span id="mode">Mode: Walking</span></div>
+<div id="help">Explore the town • Walk near a car and tap ENTER CAR<br>Keyboard: WASD / arrows, E enter, Space jump</div>
+<div id="notice">Welcome! Explore Ayodhya.</div>
+<div id="controls">
+  <div class="cluster">
+    <button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+  </div>
+  <div id="actions">
+    <button id="enter">ENTER CAR</button>
+    <button id="jump">JUMP</button>
+    <button id="gas">ACCELERATE</button>
+    <button id="brake">BRAKE</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91c5ed);
+scene.fog = new THREE.Fog(0x91c5ed, 65, 230);
+const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled = true; document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x6c7959,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.1); sun.position.set(-35,65,25); sun.castShadow=true; scene.add(sun);
+
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x789b61)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+
+function box(x,y,z,sx,sy,sz,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
+}
+// Roads
+box(0,.025,0,18,.05,360,0x34383c); box(0,.03,0,360,.05,18,0x34383c);
+for(let i=-160;i<=160;i+=12){box(0,.06,i,.22,.025,5,0xf3e7a4);box(i,.06,0,5,.025,.22,0xf3e7a4);}
+// Sidewalks
+for(const s of [-1,1]){box(s*11,.08,0,3,.15,360,0xb6aa91);box(0,.08,s*11,360,.15,3,0xb6aa91);}
+// Town buildings
+for(let x=-65;x<=65;x+=22) for(let z=-65;z<=65;z+=25){
+ if(Math.abs(x)<18 || Math.abs(z)<18) continue;
+ const h=5+Math.random()*8, c=[0xd8b98e,0xe6d8bd,0xc8a17c,0xb8c8b1][Math.floor(Math.random()*4)];
+ box(x,h/2,z,10,h,10,c);
+ box(x,h+.35,z,10.5,.7,10.5,0x885d42);
+ for(let yy=2;yy<h-1;yy+=2.5) for(let xx of [-2.8,2.8]) box(x+xx,yy,z+5.06,1.1,1.3,.12,0x6d9db8);
+}
+// Respectful stylized temple landmark in a plaza
+box(-38,.15,-38,48,.3,42,0xd9c5a0);
+box(-38,2,-38,20,3.7,18,0xd8a66f);
+box(-38,4.4,-38,15,1.5,14,0xe4bd82);
+for(let i=0;i<5;i++){
+ const y=5.3+i*1.6, w=13-i*2.1;
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(w*.48, w*.62,1.6,4),mat(0xb96e3d));
+ roof.rotation.y=Math.PI/4; roof.position.set(-38,y,-38); roof.castShadow=true; scene.add(roof);
+}
+box(-38,1.5,-28.8,4,3,0.25,0x70432b);
+for(let x=-45;x<=-31;x+=7) box(x,1.7,-28.75,1.3,2.2,.2,0x9a633b);
+// Trees
+function tree(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,8),mat(0x765033)); trunk.position.set(x,1.5,z); scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(2.5,10,8),mat(0x397c42)); crown.position.set(x,4,z); crown.castShadow=true; scene.add(crown);
+}
+for(let i=0;i<70;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;if(Math.abs(x)<15||Math.abs(z)<15)continue;tree(x,z);}
+
+// Player: black jacket + blue trousers, simple stylized human
+const player=new THREE.Group(); scene.add(player);
+const jacket=new THREE.Mesh(new THREE.BoxGeometry(.9,1.05,.48),mat(0x15191e)); jacket.position.y=1.55; player.add(jacket);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0xb77d55)); head.position.y=2.3; player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),mat(0x171313)); hair.scale.set(1,.5,1); hair.position.y=2.48; player.add(hair);
+for(const x of [-.23,.23]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.9,.32),mat(0x254b83));leg.position.set(x,.55,0);player.add(leg);}
+player.position.set(0,0,8);
+
+// Vehicles
+const cars=[];
+function makeCar(name,color,x,z){
+ const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4),mat(color));body.position.y=.85;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.85,2),mat(0x252f38));cabin.position.set(0,1.55,-.25);g.add(cabin);
+ for(const wx of [-1.12,1.12])for(const wz of [-1.25,1.25]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,12),mat(0x171717));w.rotation.z=Math.PI/2;w.position.set(wx,.48,wz);g.add(w);
+ }
+ const label=document.createElement('div'); label.textContent=name; label.style.display='none';
+ cars.push({name,group:g,speed:0}); return cars[cars.length-1];
+}
+makeCar('SCORPIO',0x26384a,5,28);makeCar('THAR',0x4c4c45,-7,30);makeCar('SWIFT',0x9e2727,12,32);
+let activeCar=null, keys={}, moving={up:false,down:false,left:false,right:false,gas:false,brake:false};
+function bind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();moving[key]=true;});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>moving[key]=false));}
+bind('up','up');bind('down','down');bind('left','left');bind('right','right');bind('gas','gas');bind('brake','brake');
+document.getElementById('jump').addEventListener('pointerdown',()=>{if(!activeCar) player.position.y=.8;});
+document.getElementById('enter').addEventListener('click',()=>{
+ if(!activeCar){let nearest=null,d=7;for(const c of cars){const dd=c.group.position.distanceTo(player.position);if(dd<d){d=dd;nearest=c;}}
+  if(nearest){activeCar=nearest;player.visible=false;document.getElementById('mode').textContent='Mode: Driving '+nearest.name;notice('Driving '+nearest.name+' — enjoy the ride!');}
+  else notice('Car ke paas jao, phir ENTER CAR dabao.');
+ }else{player.position.copy(activeCar.group.position);player.position.x+=3;player.position.y=0;player.visible=true;activeCar.speed=0;activeCar=null;document.getElementById('mode').textContent='Mode: Walking';notice('You are on foot.');}
+});
+function notice(t){const n=document.getElementById('notice');n.textContent=t;n.style.display='block';clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.style.display='none',2600);}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')document.getElementById('enter').click();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const clock=new THREE.Clock();
+function update(dt){
+ const up=moving.up||keys.w||keys.arrowup, down=moving.down||keys.s||keys.arrowdown;
+ const left=moving.left||keys.a||keys.arrowleft, right=moving.right||keys.d||keys.arrowright;
+ if(activeCar){
+  if(moving.gas||up) activeCar.speed=Math.min(activeCar.speed+dt*12,20);
+  else if(moving.brake||down) activeCar.speed=Math.max(activeCar.speed-dt*22,-5);
+  else activeCar.speed*=.985;
+  if(left)activeCar.group.rotation.y+=dt*1.5*(.4+Math.abs(activeCar.speed)/12);
+  if(right)activeCar.group.rotation.y-=dt*1.5*(.4+Math.abs(activeCar.speed)/12);
+  activeCar.group.translateZ(-activeCar.speed*dt);
+  activeCar.group.position.y=0;
+ }else{
+  const speed=9*dt; let dx=(right?1:0)-(left?1:0), dz=(down?1:0)-(up?1:0);
+  if(dx||dz){const v=new THREE.Vector3(dx,0,dz).normalize();player.position.add(v.multiplyScalar(speed));player.rotation.y=Math.atan2(v.x,v.z);}
+  player.position.y=Math.max(0,player.position.y-dt*2.8);
+ }
+}
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);
+ const target=activeCar?activeCar.group:player;
+ const behind=new THREE.Vector3(0,6,11).applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
+ const desired=target.position.clone().add(behind);camera.position.lerp(desired,.12);
+ camera.lookAt(target.position.clone().add(new THREE.Vector3(0,1.4,0)));
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>
