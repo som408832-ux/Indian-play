@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -25,11 +26,16 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
 
-      - run: npm install
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Install dependencies
+        run: npm install
 
-      - name: Build APK
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build Universal APK
         working-directory: android
         run: |
           chmod +x gradlew
